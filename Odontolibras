@@ -1,0 +1,587 @@
+import React, { useState } from "react";
+import { Button } from "/components/ui/button";
+import { Input } from "/components/ui/input";
+import { Label } from "/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
+// Type definitions
+interface User {
+  id: string;
+  name: string;
+  type: "dentist" | "technician";
+  specialty?: string;
+  cro?: string;
+  email: string;
+  photo?: string;
+}
+
+interface Message {
+  id: string;
+  sender: "dentist" | "technician";
+  content: string;
+  type: "text" | "video" | "audio" | "image";
+  timestamp: Date;
+}
+
+interface ServiceOrder {
+  id: string;
+  patientDetails: string;
+  prosthesisType: string;
+  deliveryDate: Date;
+  status: "received" | "inProduction" | "finished";
+}
+
+// Mock data for demonstration
+const mockMessages: Message[] = [
+  { id: "1", sender: "dentist", content: "Olá, novo pedido de prótese.", type: "text", timestamp: new Date() },
+  { id: "2", sender: "technician", content: "Entendi, começando a produção.", type: "text", timestamp: new Date() },
+  { id: "3", sender: "dentist", content: "Por favor, envie foto do molde.", type: "text", timestamp: new Date() },
+];
+
+const mockServiceOrders: ServiceOrder[] = [
+  { id: "1", patientDetails: "Paciente sem dados sensíveis", prosthesisType: "Prótese superior", deliveryDate: new Date(), status: "received" },
+  { id: "2", patientDetails: "Paciente sem dados sensíveis", prosthesisType: "Prótese inferior", deliveryDate: new Date(), status: "inProduction" },
+  { id: "3", patientDetails: "Paciente sem dados sensíveis", prosthesisType: "Coroa", deliveryDate: new Date(), status: "finished" },
+];
+
+const OdontoLibrasApp: React.FC = () => {
+  const [currentScreen, setCurrentScreen] = useState<"welcome" | "login" | "register" | "dashboard" | "chat" | "serviceOrders" | "sendPhotos" | "calls" | "profile" | "translation" | "files">("welcome");
+  const [user, setUser] = useState<User | null>(null);
+  const [accessibility, setAccessibility] = useState({ libras: true, contrast: false, fontSize: "base" });
+  const [selectedConversation, setSelectedConversation] = useState<string>("");
+  const [currentMessages, setCurrentMessages] = useState<Message[]>(mockMessages);
+  const [registerForm, setRegisterForm] = useState({ name: "", type: "dentist", specialty: "", cro: "", email: "", password: "", photo: "" });
+  const [loginForm, setLoginForm] = useState({ email: "", password: "" });
+  const [serviceOrders] = useState<ServiceOrder[]>(mockServiceOrders);
+
+  const toggleLibras = () => setAccessibility({ ...accessibility, libras: !accessibility.libras });
+  const toggleContrast = () => setAccessibility({ ...accessibility, contrast: !accessibility.contrast });
+  const updateFontSize = (size: string) => setAccessibility({ ...accessibility, fontSize: size });
+
+  const handleRegister = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Mock registration
+    setUser({ id: "1", name: registerForm.name, type: registerForm.type as User["type"], specialty: registerForm.specialty, cro: registerForm.cro, email: registerForm.email } as User);
+    setCurrentScreen("dashboard");
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Mock login, assume dentist or technician based on selection
+    setUser({ id: "1", name: "Usuário Mock", type: "dentist", email: loginForm.email } as User); // Default to dentist for demo
+    setCurrentScreen("dashboard");
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setCurrentScreen("welcome");
+  };
+
+  // Dynamic classes for accessibility
+  const appClass = `
+    ${accessibility.contrast ? "bg-black text-white" : "bg-background text-foreground"}
+    ${accessibility.fontSize === "lg" ? "text-lg" : accessibility.fontSize === "xl" ? "text-xl" : ""}
+  `;
+
+  return (
+    <div className={`${appClass} min-h-screen p-4 flex flex-col`}>
+      <header className="flex justify-between items-center mb-4">
+        <div className="flex items-center space-x-2">
+          <img 
+            src="https://placehold.co/48x48?text=Your+Logo" 
+            alt="Logo personalizado do usuário para o app OdontoLibras, incorporando elementos de design personalizados com temas de dentária e acessibilidade" 
+            className="w-12 h-12 rounded-full"
+          />
+          <h1 className="text-2xl font-bold text-primary">ODONTOLIBRAS</h1>
+        </div>
+        {user && (
+          <Button variant="ghost" onClick={handleLogout}>Sair</Button>
+        )}
+      </header>
+
+      {currentScreen === "welcome" && (
+        <div className="flex flex-col items-center justify-center min-h-[80vh]">
+          <img 
+            src="https://placehold.co/200x100" 
+            alt="Banner de boas-vindas do OdontoLibras mostrando dentista e técnico em Libras comunicando sobre prótese dentária com tons de azul e verde para acessibilidade" 
+            className="mb-4 rounded-lg"
+          />
+          <h2 className="text-xl text-primary mb-4">Bem-vindo ao ProthoCom</h2>
+          <div className="space-y-2 mb-6">
+            <Button onClick={() => setCurrentScreen("login")} className="w-48">Entrar</Button>
+            <Button variant="outline" onClick={() => setCurrentScreen("register")} className="w-48">Cadastrar</Button>
+          </div>
+          <div className="flex space-x-2">
+            <Button variant="ghost" size="sm">PT</Button>
+            <Button variant="ghost" size="sm">EN</Button>
+            <Button variant="ghost" size="sm" onClick={toggleLibras}>Libras</Button>
+          </div>
+          {accessibility.libras && (
+            <div className="fixed bottom-4 right-4 w-24 h-24 bg-accent rounded-full flex items-center justify-center">
+              <img 
+                src="https://placehold.co/96x96/ff0000/ff" 
+                alt="Avatar animado de intérprete em Libras acenando com as mãos em gesto de boas-vindas, com fundo vermelho para destaque de acessibilidade" 
+                className="w-full h-full rounded-full"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {currentScreen === "login" && (
+        <Card className="max-w-md mx-auto mt-8">
+          <CardHeader>
+            <CardTitle>Login</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="password">Senha</Label>
+              <Input id="password" type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} />
+            </div>
+            <Select onValueChange={(value) => setLoginForm({ ...loginForm, type: value as any })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Tipo de usuário" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="dentist">Dentista</SelectItem>
+                <SelectItem value="technician">Técnico em Prótese</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button onClick={handleLogin} className="w-full">Entrar</Button>
+            <Button variant="link" onClick={() => setCurrentScreen("register")}>Cadastrar novo usuário</Button>
+            <Button variant="outline" onClick={toggleContrast} className="w-full">Modo Alto Contraste</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {currentScreen === "register" && (
+        <Card className="max-w-md mx-auto mt-8">
+          <CardHeader>
+            <CardTitle>Cadastro</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="name">Nome completo</Label>
+              <Input id="name" value={registerForm.name} onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })} />
+            </div>
+            <Select onValueChange={(value) => setRegisterForm({ ...registerForm, type: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Tipo de usuário" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="dentist">Dentista</SelectItem>
+                <SelectItem value="technician">Técnico em Prótese</SelectItem>
+              </SelectContent>
+            </Select>
+            <div>
+              <Label htmlFor="specialty">Especialidade</Label>
+              <Input id="specialty" value={registerForm.specialty} onChange={(e) => setRegisterForm({ ...registerForm, specialty: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="cro">Número do CRO/CRO-T</Label>
+              <Input id="cro" value={registerForm.cro} onChange={(e) => setRegisterForm({ ...registerForm, cro: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="email">E-mail</Label>
+              <Input id="email" type="email" value={registerForm.email} onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="password">Criar senha</Label>
+              <Input id="password" type="password" value={registerForm.password} onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })} />
+            </div>
+            <Input type="file" onChange={(e) => setRegisterForm({ ...registerForm, photo: (e.target.files?.[0]?.name || "") })} accept="image/*" />
+            <Button onClick={handleRegister} className="w-full">Cadastrar</Button>
+            <Button variant="outline" onClick={toggleLibras} className="w-full">Ativar Tradutor Libras</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {currentScreen === "dashboard" && user && (
+        <div className="space-y-6">
+          <h2 className="text-2xl">Dashboard</h2>
+          {user.type === "technician" ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Minhas Ordens de Serviço</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>Total: {serviceOrders.length}</p>
+                  <Button onClick={() => setCurrentScreen("serviceOrders")} className="mt-2">Ver Ordens</Button>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Conversas com Dentistas</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={() => setCurrentScreen("chat")} className="mt-2">Abrir Chat</Button>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status das Próteses</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>Em produção: 2</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Enviar Fotos</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={() => setCurrentScreen("sendPhotos")} className="mt-2">Enviar</Button>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Acessibilidade</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <Button onClick={toggleLibras} variant={accessibility.libras ? "secondary" : "outline"}>Libras {accessibility.libras ? "On" : "Off"}</Button>
+                  <Button onClick={toggleContrast} variant={accessibility.contrast ? "secondary" : "outline"}>Alto Contraste</Button>
+                  <Select onValueChange={updateFontSize}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Tamanho da Fonte" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="base">Normal</SelectItem>
+                      <SelectItem value="lg">Grande</SelectItem>
+                      <SelectItem value="xl">Muito Grande</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Solicitar Nova Prótese</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={() => setCurrentScreen("chat")}>Solicitar</Button>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Comunicação com Técnico</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Button onClick={() => setCurrentScreen("chat")}>Chat</Button>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Histórico de Pacientes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>Visualizar histórico</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Próteses Entregues / Pendentes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>Pendentes: 1</p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+          {accessibility.libras && (
+            <div className="fixed bottom-4 right-4 w-24 h-24 bg-accent rounded-full">
+              <img 
+                src="https://placehold.co/96x96/00ff00/ff" 
+                alt="Avatar de Libras interpretando saudação diária com gestos claros, em fundo verde para indicar modo ativo de tradução" 
+                className="w-full h-full rounded-full"
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {currentScreen === "chat" && (
+        <div className="flex flex-col h-[80vh]">
+          <div className="p-4 border-b">
+            <h2 className="text-xl">Conversas</h2>
+            <div className="flex space-x-2 mt-2">
+              <Button onClick={() => setSelectedConversation("dra-maria")}>Dra. Maria</Button>
+              <Button onClick={() => setSelectedConversation("dr-joao")}>Dr. João</Button>
+            </div>
+            <div className="mt-2">
+              <Input placeholder="Nova conversa" />
+            </div>
+          </div>
+          {selectedConversation && (
+            <>
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {currentMessages.map((msg) => (
+                  <div key={msg.id} className={`flex ${msg.sender === "technician" ? "justify-start" : "justify-end"}`}>
+                    <Card className={`max-w-xs ${msg.sender === "technician" ? "bg-secondary" : "bg-primary text-primary-foreground"}`}>
+                      <CardContent className="p-2">
+                        <p>{msg.content}</p>
+                        <span className="text-xs text-muted-foreground">{msg.type}</span>
+                      </CardContent>
+                    </Card>
+                  </div>
+                ))}
+                {accessibility.libras && (
+                  <div className="fixed bottom-20 right-4 w-32 h-32 bg-accent rounded-full flex items-center justify-center">
+                    <img 
+                      src="https://placehold.co/128x128/0000ff/ff" 
+                      alt="Avatar 3D em Libras traduzindo mensagem atual com gestos de comunicação dentária, animação simulada em azul para chat inclusivo" 
+                      className="w-full h-full rounded-full"
+                    />
+                  </div>
+                )}
+              </div>
+              <div className="p-4 border-t">
+                <div className="flex space-x-2">
+                  <Textarea placeholder="Digite uma mensagem" className="flex-1" />
+                  <Button variant="outline">📷</Button>
+                  <Button variant="outline">🎥</Button>
+                  <Button variant="outline">📄</Button>
+                  <Button onClick={() => setCurrentScreen("calls")}>📞</Button>
+                  <Button onClick={() => setCurrentScreen("sendPhotos")}>Foto</Button>
+                </div>
+                {accessibility.libras && (
+                  <Button onClick={() => setCurrentScreen("translation")} variant="secondary" className="mt-2">Tradução ao Vivo</Button>
+                )}
+                <Button onClick={() => setCurrentScreen("files")} variant="link" className="mt-2">Arquivos Compartilhados</Button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {currentScreen === "serviceOrders" && user?.type === "technician" && (
+        <div className="space-y-6">
+          <h2 className="text-2xl">Ordens de Serviço</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Recebidas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {serviceOrders.filter((order) => order.status === "received").map((order) => (
+                  <div key={order.id} className="border-b py-2">
+                    <p>{order.prosthesisType}</p>
+                    <Button variant="link" onClick={() => { /* Open details */ }}>Detalhes</Button>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Em Produção</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {serviceOrders.filter((order) => order.status === "inProduction").map((order) => (
+                  <div key={order.id} className="border-b py-2">
+                    <p>{order.prosthesisType}</p>
+                    <Button variant="link">Chat com Dentista</Button>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Finalizadas</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {serviceOrders.filter((order) => order.status === "finished").map((order) => (
+                  <div key={order.id} className="border-b py-2">
+                    <p>{order.prosthesisType}</p>
+                    <p>Data: {order.deliveryDate.toLocaleDateString()}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+          <Button onClick={() => setCurrentScreen("dashboard")}>Voltar</Button>
+        </div>
+      )}
+
+      {currentScreen === "sendPhotos" && (
+        <div className="space-y-4">
+          <h2 className="text-2xl">Enviar Fotos do Trabalho</h2>
+          <Card>
+            <CardContent className="p-6 text-center">
+              <img 
+                src="https://placehold.co/300x200" 
+                alt="Câmera do app aberta para tirar foto de prótese dentária em produção, com moldes e ferramentas ao fundo em estúdio de laboratório" 
+                className="mx-auto rounded-lg"
+              />
+              <p className="mt-2">Tire uma foto da prótese</p>
+              <Input type="file" accept="image/*" className="mt-4" />
+              <Textarea placeholder="Adicionar anotações" className="mt-4" />
+              <Button className="mt-4">Enviar para Dentista</Button>
+              <Button onClick={() => setCurrentScreen("calls")} variant="outline" className="mt-2">Chamada de Vídeo</Button>
+            </CardContent>
+          </Card>
+          <Button onClick={() => setCurrentScreen("dashboard")}>Voltar</Button>
+        </div>
+      )}
+
+      {currentScreen === "calls" && (
+        <div className="space-y-4">
+          <h2 className="text-2xl">Chamadas Acessíveis</h2>
+          <Card>
+            <CardContent className="p-6">
+              <img 
+                src="https://placehold.co/400x300" 
+                alt="Interface de chamada de vídeo com transcrição em tempo real na parte inferior, mostrando dentista falando e avatar de Libras interpretando" 
+                className="mx-auto rounded-lg"
+              />
+              <div className="mt-4 space-y-2">
+                <Textarea placeholder="Transcrição automática" readOnly className="h-20" />
+                <Button onClick={toggleLibras}>Vídeo com Libras</Button>
+                <Button variant="outline">Gravar Mensagem</Button>
+              </div>
+            </CardContent>
+          </Card>
+          <Button onClick={() => setCurrentScreen("chat")}>Voltar ao Chat</Button>
+        </div>
+      )}
+
+      {currentScreen === "profile" && (
+        <Card className="max-w-md mx-auto mt-8">
+          <CardHeader>
+            <CardTitle>Perfil e Configurações</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Nome: {user?.name}</Label>
+            </div>
+            <div>
+              <Label>Tipo: {user?.type === "dentist" ? "Dentista" : "Técnico"}</Label>
+            </div>
+            <Button>Atualizar Dados</Button>
+            <Button variant="outline">Notificações</Button>
+            <Button variant="outline">Modo Noturno</Button>
+            <div className="space-y-2">
+              <Label>Acessibilidade</Label>
+              <Button onClick={toggleLibras} variant={accessibility.libras ? "secondary" : "outline"}>Libras On/Off</Button>
+              <Button onClick={toggleContrast} variant={accessibility.contrast ? "secondary" : "outline"}>Transcrição Automática On/Off</Button>
+              <Select onValueChange={updateFontSize}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Ampliar Fontes" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="base">Normal</SelectItem>
+                  <SelectItem value="lg">Ampliada</SelectItem>
+                  <SelectItem value="xl">Muito Ampliada</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {currentScreen === "translation" && (
+        <div className="space-y-4">
+          <h2 className="text-2xl">Tradução ao Vivo</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Câmera - Libras</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <img 
+                  src="https://placehold.co/300x200" 
+                  alt="Vídeo ao vivo do técnico gesticulando em Libras durante consulta dentária, capturado em tempo real com iluminação clara" 
+                  className="w-full rounded"
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Transcrição</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Textarea placeholder="Texto transcrito da Libras" readOnly className="h-40" />
+                <Button variant="outline" className="mt-2">Pausar Tradução</Button>
+                <Button variant="outline" className="ml-2">Repetir</Button>
+                <Button className="ml-2">Salvar Trecho</Button>
+              </CardContent>
+            </Card>
+          </div>
+          <Button onClick={() => setCurrentScreen("chat")}>Voltar</Button>
+        </div>
+      )}
+
+      {currentScreen === "files" && (
+        <div className="space-y-4">
+          <h2 className="text-2xl">Arquivos Compartilhados</h2>
+          <Card>
+            <CardHeader>
+              <CardTitle>Galeria</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <img 
+                src="https://placehold.co/150x100" 
+                alt="Imagem de molde dentário em gesso com marcações precisas para prótese, fotografada em alta resolução no laboratório" 
+                className="rounded"
+              />
+              <img 
+                src="https://placehold.co/150x100" 
+                alt="Foto de exame radiográfico mostrando estrutura dentária para planejamento de prótese, com anotações em branco e preto" 
+                className="rounded"
+              />
+              <img 
+                src="https://placehold.co/150x100" 
+                alt="Documento PDF de solicitação de prótese com detalhes de materiais e especificações técnicas impressos em papel" 
+                className="rounded"
+              />
+            </CardContent>
+          </Card>
+          <Button onClick={() => {
+            if (navigator.share) {
+              navigator.share({
+                title: 'Compartilhar arquivo do OdontoLibras',
+                text: 'Veja este arquivo compartilhado:',
+                url: window.location.href,
+              });
+            } else {
+              alert('Compartilhamento não suportado neste navegador. Copie o link: ' + window.location.href);
+            }
+          }}>Compartilhar Arquivo</Button>
+          <Button>Anexar Novo Arquivo</Button>
+          <Button onClick={() => setCurrentScreen("chat")}>Voltar</Button>
+        </div>
+      )}
+
+      {accessibility.libras && currentScreen !== "welcome" && (
+        <div className="fixed bottom-4 left-4 w-20 h-20 bg-accent rounded-full flex items-center justify-center z-50">
+          <img 
+            src="https://placehold.co/80x80/ff00ff/ff" 
+            alt="Ícone flutuante de Libras ativo traduzindo elementos da tela atual com gesto de confirmação, em roxo para navegação acessível" 
+            className="w-full h-full rounded-full"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default OdontoLibrasApp;
